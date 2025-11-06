@@ -1,0 +1,21 @@
+{
+  "name": "workplace-aquarium",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "node server.dev.js",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "openai": "^4.0.0",
+    "dotenv": "^16.0.0",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "vercel": "^30.0.0"
+  }
+}

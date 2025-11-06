@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Feedback Aquarium — Visuals</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* ===============================
+       General style & button
+       =============================== */
+    #staff-summary-btn {
+      position: fixed;
+      right: 18px;
+      top: 18px;
+      z-index: 9999;
+      background: rgba(0, 30, 60, 0.55);
+      color: #e9f6ff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    #staff-summary-btn:hover {
+      background: rgba(0, 45, 90, 0.75);
+      transform: translateY(-1px);
+    }
+
+    /* ===============================
+       Overlay & modal
+       =============================== */
+    .feedback-summary-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(80% 140% at 50% -10%, rgba(0,0,0,0.45), rgba(0,0,0,0.75));
+      backdrop-filter: blur(8px);
+    }
+
+    .feedback-summary-modal {
+      width: min(1100px, 96%);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background: rgba(12, 38, 68, 0.75);
+      backdrop-filter: blur(18px) saturate(120%);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+      color: #e9f6ff;
+      font-family: "Segoe UI", sans-serif;
+      overflow: hidden;   /* header fixed; body scrolls */
+    }
+
+    /* ===============================
+       Modal Header
+       =============================== */
+    .modal-top {
+      padding: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: linear-gradient(180deg, rgba(20, 60, 90, 0.6), rgba(10, 25, 45, 0.4));
+      z-index: 5;
+    }
+
+    .feedback-summary-header {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .feedback-summary-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(80,150,255,0.4);
+    }
+
+    /* controls bar: actions on left, Close isolated on right */
+    .feedback-summary-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .feedback-summary-controls .left-actions { display:flex; gap:8px; }
+    .feedback-summary-controls .right-actions { display:flex; gap:8px; margin-left: 12px; }
+
+    /* button styles (icons + labels) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1);
+      color: #e9f6ff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, transform .08s ease;
+    }
+    .btn:hover {
+      background: rgba(255,255,255,0.2);
+      border-color: rgba(255,255,255,0.35);
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-outline {
+      background: transparent;
+      border-color: rgba(255,255,255,0.22);
+    }
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.35);
+    }
+    .btn svg {
+      width: 14px; height: 14px; display:block; opacity: .9;
+    }
+
+    /* ===============================
+       AI Summary — themed but original behavior
+       =============================== */
+    .ai-summary-box {
+      position: relative;                       /* for the collapse button */
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(80,150,255,0.08);        /* glassy blue tint */
+      border: 1px solid rgba(255,255,255,0.15);
+      margin-bottom: 14px;
+      color: #dbeeff;                            /* readable on dark */
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 0 25px rgba(255,255,255,0.05);
+      transition: max-height 200ms ease, padding 180ms ease;
+    }
+    .ai-summary-box strong {
+      display: inline-block;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(80,150,255,0.35);
+    }
+    .ai-summary-box p { margin: 8px 0 0 0; line-height: 1.5; }
+    .ai-summary-box ul { margin: 10px 0 0 18px; padding-left: 18px; }
+    .ai-summary-box li { margin-bottom: 6px; }
+
+    /* collapsed state */
+    .ai-summary-box.collapsed {
+      max-height: 48px;
+      padding-right: 48px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ai-summary-box.collapsed p,
+    .ai-summary-box.collapsed ul,
+    .ai-summary-box.collapsed strong + p {
+      display: none;
+    }
+
+    /* collapse button */
+    .ai-collapse-btn {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 34px;
+      height: 34px;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.10);
+      color: #e9f6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease;
+    }
+    .ai-collapse-btn:hover {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.28);
+    }
+    .ai-collapse-btn svg {
+      width: 16px; height: 16px; display: block;
+      transition: transform 220ms ease;
+    }
+    .ai-collapse-btn[aria-pressed="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    /* Spinner (dark theme) */
+    .spinner {
+      width:18px;
+      height:18px;
+      border:3px solid rgba(255,255,255,0.18);
+      border-top-color:#e9f6ff;
+      border-radius:50%;
+      animation: spin 1s linear infinite;
+      display:inline-block;
+      vertical-align:middle;
+      margin-left:8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .feedback-summary-modal.ai-collapsed .modal-scroll { padding-top: 12px; }
+
+    /* ===============================
+       Stats Row
+       =============================== */
+    .summary-top {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    .summary-kv {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      min-width: 140px;
+      text-align: center;
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.05);
+      color: #e9f6ff;
+    }
+    .summary-kv strong {
+      display: block;
+      font-size: 1.25rem;
+      color: #7bd9ff;
+    }
+
+    /* ===============================
+       Body scroll area
+       =============================== */
+    .modal-scroll {
+      overflow: auto;
+      padding: 18px;
+      flex: 1 1 auto;
+      scrollbar-width: thin;  /* Firefox */
+      scrollbar-color: rgba(100,160,230,0.6) rgba(255,255,255,0.05);
+    }
+    .modal-scroll::-webkit-scrollbar { width: 10px; }
+    .modal-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-scroll::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(120,180,255,0.5), rgba(60,130,200,0.6));
+      border-radius: 10px;
+      border: 2px solid rgba(12,38,68,0.8);
+      box-shadow: 0 0 8px rgba(80,150,255,0.3);
+    }
+    .modal-scroll::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(140,200,255,0.7), rgba(80,150,230,0.8));
+      box-shadow: 0 0 10px rgba(120,180,255,0.5);
+    }
+
+    .summary-statement {
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #e9f6ff;
+      box-shadow: inset 0 0 15px rgba(255,255,255,0.05);
+      transition: background 0.2s ease;
+    }
+    .summary-statement:hover { background: rgba(255,255,255,0.08); }
+    .summary-statement h4 {
+      margin: 0 0 6px 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* “Recent samples” chips */
+    .summary-statement span {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      color: #d7e8f7 !important;
+      padding: 4px 8px !important;
+      border-radius: 8px !important;
+      font-size: 12px !important;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .summary-statement span:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      border-color: rgba(255, 255, 255, 0.25) !important;
+    }
+
+    .no-feedback {
+      color: #aac7de;
+      padding: 16px 0;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* ===============================
+       Dropdowns (scoped to modal)
+       =============================== */
+    .feedback-summary-modal #list-controls select {
+      -webkit-appearance: none;
+      appearance: none;
+      background-color: rgba(255,255,255,0.10);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e9f6ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px;
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #e9f6ff;
+      border-radius: 8px;
+      padding: 6px 34px 6px 10px;
+      outline: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+    .feedback-summary-modal #list-controls select:hover {
+      background-color: rgba(255,255,255,0.16);
+      border-color: rgba(255,255,255,0.30);
+    }
+    .feedback-summary-modal #list-controls select:focus {
+      background-color: rgba(255,255,255,0.16);
+      box-shadow: 0 0 0 2px rgba(123,227,255,0.35);
+      border-color: rgba(123,227,255,0.55);
+    }
+    .feedback-summary-modal #list-controls select option {
+      background-color: #0f2a46;  /* deep ocean */
+      color: #e9f6ff;
+    }
+
+    /* ===============================
+       Load More button (scoped)
+       =============================== */
+    .feedback-summary-modal #fs-load-area { text-align:center; padding: 14px; }
+    .feedback-summary-modal #fs-load-area #fs-load-more {
+      padding: 8px 14px !important;
+      border-radius: 10px !important;
+      background-color: rgba(255,255,255,0.10) !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
+      color: #e9f6ff !important;
+      cursor: pointer !important;
+      font-weight: 600 !important;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35) !important;
+      backdrop-filter: blur(6px) !important;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.08s ease !important;
+    }
+    .feedback-summary-modal #fs-load-area #fs-load-more:hover {
+      background-color: rgba(255,255,255,0.18) !important;
+      border-color: rgba(255,255,255,0.30) !important;
+      transform: translateY(-1px) !important;
+    }
+    .feedback-summary-modal #fs-load-area #fs-load-more:active {
+      transform: translateY(0) !important;
+      background-color: rgba(255,255,255,0.22) !important;
+    }
+
+    /* ===============================
+       Mobile adjustments
+       =============================== */
+    @media (max-width:600px) {
+      .feedback-summary-modal { width: 96%; padding: 0; }
+      .modal-scroll { padding: 12px; }
+      .feedback-summary-header {
+        grid-template-columns: 1fr;
+        row-gap: 10px;
+      }
+      .feedback-summary-controls {
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <iframe
+    id="aquarium-webgl"
+    src="./aquarium/aquarium.html"
+    frameborder="0"
+    allow="autoplay; fullscreen"
+    title="WebGL Aquarium Background"
+    style="width:100%; height:100vh; border:0;"
+  ></iframe>
+
+  <!-- Staff summary button -->
+  <button id="staff-summary-btn" title="View feedback summary">Staff Summary</button>
+
+  <!-- Modal Template -->
+  <template id="feedback-summary-template">
+    <div class="modal-top">
+      <div class="feedback-summary-header">
+        <h2>Feedback Summary</h2>
+
+        <!-- Actions grouped left -->
+        <div class="feedback-summary-controls">
+          <div class="left-actions">
+            <button class="btn" id="fs-refresh-btn" title="Refresh data">
+              <!-- refresh icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0114.13-3.36L23 10"></path>
+                <path d="M20.49 15a9 9 0 01-14.13 3.36L1 14"></path>
+              </svg>
+              Refresh
+            </button>
+
+            <button class="btn" id="fs-ai-btn" title="Generate an AI summary">
+              <!-- brain-ish icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 7a4 4 0 0 0-8 0"></path>
+                <rect x="3" y="7" width="18" height="10" rx="5"></rect>
+                <path d="M7 7v10M17 7v10"></path>
+              </svg>
+              Generate AI Summary
+            </button>
+
+            <button class="btn" id="fs-export-btn" title="Export data as JSON">
+              <!-- export icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Export JSON
+            </button>
+          </div>
+
+          <!-- Close isolated right -->
+          <div class="right-actions">
+            <button class="btn btn-outline" id="fs-close-btn" title="Close">
+              <!-- x icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ai-summary-area">
+        <!-- Placeholder until AI is run -->
+        <div class="ai-summary-box" id="ai-summary-box-placeholder">
+          <div style="opacity:0.85; font-style:italic;">AI summary not generated yet. Click "Generate AI Summary" to run.</div>
+        </div>
+      </div>
+
+      <div class="summary-top" id="summary-top"></div>
+
+      <div id="list-controls" style="margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <label style="font-size:13px;">Show per page:
+          <select id="fs-page-size" style="margin-left:8px;">
+            <option value="5">5</option>
+            <option value="8" selected>8</option>
+            <option value="12">12</option>
+            <option value="25">25</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+
+        <label style="font-size:13px;">Sort:
+          <select id="fs-sort" style="margin-left:8px;">
+            <option value="votes" selected>Most votes</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-scroll">
+      <div class="feedback-summary-body" id="fs-list-body">
+        <div class="no-feedback">Loading statements…</div>
+      </div>
+      <div id="fs-load-area"></div>
+    </div>
+  </template>
+
+  <!-- Firebase + Aquarium -->
+  <script type="module" src="./firebase.js"></script>
+  <script type="module" src="./aquarium-sync.js"></script>
+</body>
+</html>

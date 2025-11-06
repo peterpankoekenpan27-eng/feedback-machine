@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Control Panel</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- External stylesheet -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="body">
+  <header class="site-header">
+    <h1 class="site-title" style="margin:0; display:flex; align-items:center; gap:10px;">
+      <i class="fa-solid fa-gear"></i> Admin Control Panel
+    </h1>
+    <button id="push-to-display" aria-label="Push to display" title="Apply and send your current settings and statements to the aquarium feedback screen" class="btn-push" style="padding:10px 14px;">
+      Push to Display
+    </button>
+  </header>
+
+  <div class="panel">
+    <div style="margin-bottom:24px; background:#f5faff; border:1px solid #dbe8f3; padding:14px 16px; border-radius:10px; font-size:0.95rem; color:#455a64;">
+      <strong>How it works:</strong>
+      <ol style="margin:6px 0 0 16px; padding-left:12px;">
+        <li><strong>Create statements</strong> — manually or with AI help — using the panel on the left.</li>
+        <li><strong>Manage and activate statements</strong> on the right panel to choose what appears in the aquarium bubble.</li>
+        <li><strong>Push to Display</strong> saves and applies your current settings and statements to the live aquarium feedback screen.</li>
+      </ol>
+    </div>
+
+    <div class="content" style="gap:24px;">
+
+      <!-- Left Panel: Add Statement -->
+      <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+        <h2 style="margin:0 0 6px 0;">Add a New Statement</h2>
+        <p style="margin:0 0 10px 0; font-size:0.9rem; color:#6b7280;">
+          Add statements that will appear in the aquarium bubble. Choose how you’d like to create them below.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <label title="Write your own statement from scratch">
+            <input id="mode-manual" type="radio" name="mode" checked> Manual
+          </label>
+          <label title="Ask the AI to suggest or refine statements for you">
+            <input id="mode-ai" type="radio" name="mode"> AI-Assisted
+          </label>
+        </div>
+
+        <div id="input-area" style="display:flex; flex-direction:column;">
+          <textarea id="statement-textarea" placeholder="Type your statement here..." rows="4" style="padding:10px; min-height:88px;"></textarea>
+
+          <!-- AI prompt input (visible only in AI-assisted mode) -->
+          <div id="ai-prompt-wrapper" style="display:none;margin-top:10px;">
+            <label for="ai-prompt" style="display:block;margin-bottom:6px;font-weight:600">AI Topic or Idea</label>
+            <input id="ai-prompt" type="text" placeholder="Give the AI a topic to write about (e.g. 'teamwork and communication')." style="width:100%;padding:8px;border-radius:8px;border:1px solid #d5e3ec;" />
+          </div>
+
+          <!-- AI suggestion container -->
+          <div id="ai-suggestions" style="display:none;flex-direction:column;gap:8px;"></div>
+
+          <div id="ai-area" style="display:none">
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button id="generate-suggestions" style="flex:1;padding:8px;border-radius:8px;border:1px solid #2b8cff;background:#2b8cff;color:#fff;">Generate 3 Suggestions</button>
+              <button id="clear-suggestions" style="padding:8px;border-radius:8px;border:1px solid #d5e3ec;background:#fff;">Clear</button>
+            </div>
+
+            <div id="selected-suggestion-preview" style="margin-top:12px;display:none;padding:10px;border-radius:8px;background:#f3f9fc;border:1px solid #e2eef6;color:var(--text-dark);"></div>
+          </div>
+        </div>
+
+        <!-- Error/validation message -->
+        <div id="add-error" style="display:none;margin-top:10px;padding:10px;border-radius:8px;background:#fff7f7;border:1px solid #f5c2c7;color:#b00020;font-size:0.95rem;"></div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+          <button id="create-btn" class="create-btn" style="padding:10px 14px;">Add Statement</button>
+        </div>
+      </div>
+
+      <!-- Right Panel: Manage Statements -->
+      <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+        <h2 class="card-title" style="margin:0 0 6px 0;">Manage Statements</h2>
+        <p style="margin:0 0 10px 0; font-size:0.9rem; color:#6b7280;">
+          Choose which statements appear in the aquarium bubble. You can let AI rotate them automatically, or pick your own manually.
+        </p>
+
+        <!-- removed top-level manage-loading from here (moved into the ai-full-control-row below) -->
+
+        <!-- AI Full Control toggle -->
+        <div id="ai-full-control-row" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px;border-radius:8px;background:#f8fbff;border:1px solid #e6f0fb; position:relative;">
+          <div style="flex:1;min-width:0;">
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+              <div>
+                <div style="font-weight:600;">Auto Display Mode
+                  <span style="font-weight:400;color:var(--text-light);font-size:0.95rem;margin-left:6px;">(AI-generated)</span>
+                </div>
+                <div style="margin-top:6px;font-size:0.92rem;color:var(--text-light);">
+                  When turned on, the AI will automatically create and rotate new statements in the aquarium. Manual statements won’t be shown until Auto Display Mode is turned off.
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <div style="display:flex;align-items:center;">
+            <label class="switch" title="Turn Auto Display Mode on or off">
+              <input id="ai-full-control-toggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Moved loading overlay here so it sits on top of the Auto Display row -->
+          <div id="manage-loading" class="manage-loading" role="status" aria-live="polite" style="position:absolute; margin: 0; inset:0; display:none; align-items:center; justify-content:center; z-index:6; background:rgba(255,255,255,0.9); border-radius:8px;">
+            <div class="spinner" aria-hidden="true" style="width:32px;height:32px;border-radius:50%;border:4px solid rgba(0,0,0,0.08);border-top-color:#2b8cff;animation:spin 1s linear infinite;"></div>
+            <div style="margin-left:10px;">Loading statements & settings…</div>
+          </div>
+        </div>
+
+        <!-- Activate statements section -->
+        <div style="display:flex;align-items:center;gap:12px; margin-top:6px;">
+          <label class="section-title" style="margin:0;">Active Statements</label>
+        </div>
+
+        <div id="activate-error" style="display:none;margin-bottom:8px;padding:10px;border-radius:8px;background:#fff7f7;border:1px solid #f5c2c7;color:#b00020;font-size:0.95rem;"></div>
+
+        <!-- Moved banner markup into HTML so the script doesn't need to create it -->
+        <div id="ai-suppressed-banner" class="ai-suppressed-banner off" role="status" aria-live="polite"
+     style="display:none; position:relative; align-items:center; gap:10px; padding:10px; border-radius:8px; background:#f8fbff; border:1px solid #e6f0fb; margin-bottom:8px;">
+  <!-- banner loader (same spinner overlay) -->
+  <div id="manage-loading-banner" class="manage-loading" role="status" aria-live="polite"
+       style="position:absolute; inset:0; margin: 0; display:none; align-items:center; justify-content:center; z-index:6; background:rgba(255,255,255,0.9); border-radius:8px;">
+    <div class="spinner" aria-hidden="true" style="width:32px;height:32px;border-radius:50%;border:4px solid rgba(0,0,0,0.08);border-top-color:#2b8cff;animation:spin 1s linear infinite;"></div>
+    <div style="margin-left:10px;">Loading…</div>
+  </div>
+
+  <i class="fa-solid fa-robot" aria-hidden="true"></i>
+  <div class="ai-suppressed-banner-content">
+    <strong class="ai-suppressed-banner-title"></strong>
+    <div class="ai-suppressed-banner-sub"></div>
+  </div>
+</div>
+
+        <!-- Active statements list: this element will show skeletons while loading, then real rows -->
+        <div id="active-statements-list" aria-live="polite" aria-atomic="true"></div>
+
+        <div class="rotate-every" style="margin-top:10px; position:relative;">
+  <!-- loader overlay for rotate controls (same spinner overlay) -->
+  <div id="manage-loading-rotate" class="manage-loading" role="status" aria-live="polite"
+       style="position:absolute; inset:0; margin:0; display:none; align-items:center; justify-content:center; z-index:6; background:rgba(255,255,255,0.9); border-radius:8px;">
+    <div class="spinner" aria-hidden="true" style="margin:0;width:32px;height:32px;border-radius:50%;border:4px solid rgba(0,0,0,0.08);border-top-color:#2b8cff;animation:spin 1s linear infinite;"></div>
+    <div style="margin-left:10px;">Loading…</div>
+  </div>
+
+  <label style="font-weight:600;color:var(--text-light);display:block;margin-bottom:6px;">Change statements every:</label>
+  <div id="rotate-note" style="font-size:0.85rem;color:var(--text-light);margin-bottom:8px;">
+    Choose how often the aquarium bubble should switch to a new statement.
+  </div>
+  <div class="rotate-every2" style="display:flex; gap:10px; align-items:center;">
+    <div class="rotate-controls-wrapper" style="display:inline-block;margin-right:8px;">
+      <select id="rotate-mode" style="padding:8px;border-radius:8px;border:1px solid #d5e3ec;">
+        <option value="interval">By time interval</option>
+        <option value="on_submit">When someone submits feedback</option>
+        <option value="per_count">After a set number of submissions</option>
+      </select>
+      <input id="per-count-input" type="number" min="1" value="3" style="width:80px;padding:8px;border-radius:8px;border:1px solid #d5e3ec;display:none;margin-left:8px;">
+    </div>
+    <select id="rotate-interval" style="padding:8px;border-radius:8px;border:1px solid #d5e3ec;">
+      <option value="300">Every 5 minutes</option>
+      <option value="600">Every 10 minutes</option>
+      <option value="1800">Every 30 minutes</option>
+      <option value="custom">Custom…</option>
+    </select>
+    <input id="rotate-custom-minutes" type="number" min="1" placeholder="Minutes (e.g. 7)" style="display:none; width:120px; padding:8px; border-radius:8px; border:1px solid #d5e3ec; margin-left:8px;" />
+  </div>
+</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container (used by JS) -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Templates -->
+  <template id="template-ai-suggestion">
+    <div class="ai-suggestion-row" data-value="" style="display:flex;align-items:flex-start;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid #d5e3ec;background:#fff;cursor:pointer;gap:12px">
+      <div style="display:flex;gap:10px;align-items:flex-start;flex:1">
+        <input type="checkbox" class="ai-suggestion-checkbox" style="margin-top:4px;">
+        <div class="ai-suggestion-text" style="flex:1;white-space:normal;word-break:break-word"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="template-statement-row">
+    <div class="statement-item" data-id="">
+      <div class="statement-left" style="display:flex;align-items:center;gap:12px;">
+        <div class="statement-text" title="" style="flex:1;white-space:normal;word-break:break-word"></div>
+        <label class="switch">
+          <input type="checkbox" style="margin:0">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="statement-controls">
+        <button class="btn-icon remove-btn" aria-label= "Remove statement"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+  </template>
+
+  <script type="module" src="./firebase.js"></script>
+  <script type="module" src="./admin.js"></script>
+  <script src="./scroll.js"></script>
+</body>
+</html>

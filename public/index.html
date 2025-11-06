@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Feedback Aquarium</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@latest/hammer.min.js"></script>
+</head>
+<body class="body2">
+  <!-- Aquarium background -->
+  <div class="aquarium" id="aquarium">
+    <div id="instructions-wrapper">
+      <h1>
+        <span class="left-instruction"><i class="fa-solid fa-arrow-left"></i> Swipe Left to Disagree</span>
+        <span class="center-divider">|</span>
+        <span class="right-instruction">Swipe Right to Agree <i class="fa-solid fa-arrow-right"></i></span>
+      </h1>
+    </div>
+
+    <!-- Mood Bubble (centered, now holds statement) -->
+     <div class="ocean">
+  <div class="bubble bubble--1"></div>
+  <div class="bubble bubble--2"></div>
+  <div class="bubble bubble--3"></div>
+  <div class="bubble bubble--4"></div>
+  <div class="bubble bubble--5"></div>
+  <div class="bubble bubble--6"></div>
+  <div class="bubble bubble--7"></div>
+  <div class="bubble bubble--8"></div>
+  <div class="bubble bubble--9"></div>
+  <div class="bubble bubble--10"></div>
+  <div class="bubble bubble--11"></div>
+  <div class="bubble bubble--12"></div>
+  <div id="mood-bubble"></div>
+</div>
+    <div id="fish-container"></div>
+
+    <div id="toast-notif"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+  <script type="module" src="firebase.js"></script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
